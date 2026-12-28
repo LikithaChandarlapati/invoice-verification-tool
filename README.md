@@ -74,16 +74,14 @@ Detailed results are available in `Verification_Log.md`.
 
 ## How I used AI tools
 
-I used ChatGPT to understand the requirements, plan the application, generate and revise code, troubleshoot issues, and prepare test cases and documentation.
-
-I ran the application locally, tested the invoice files, reviewed the extracted results, and corrected issues during development.
 
 I used ChatGPT to understand the requirements, plan the application, generate and revise code, troubleshoot issues, and prepare test cases and documentation.
 
-I ran the application locally, tested the invoice files, reviewed the extracted results, and corrected issues during development.
+I used Claude (Anthropic) to generate the fictional invoice PDFs for Test 4 and Test 5.
 
-The AI-assisted development conversation is included in `AI_Tool_Transcript.pdf` as evidence of how AI tools were used during the project.
+I ran the application locally, tested the invoice files, reviewed the extracted results, corrected line items where necessary, and checked the verification outputs.
 
+The AI-assisted development summary is included in `AI_Tool_Transcript.pdf` to document how AI tools were used during the project.
 
 ## What I'd do next with more time
 
