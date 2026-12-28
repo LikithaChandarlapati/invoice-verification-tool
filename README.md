@@ -78,6 +78,13 @@ I used ChatGPT to understand the requirements, plan the application, generate an
 
 I ran the application locally, tested the invoice files, reviewed the extracted results, and corrected issues during development.
 
+I used ChatGPT to understand the requirements, plan the application, generate and revise code, troubleshoot issues, and prepare test cases and documentation.
+
+I ran the application locally, tested the invoice files, reviewed the extracted results, and corrected issues during development.
+
+The AI-assisted development conversation is included in `AI_Tool_Transcript.pdf` as evidence of how AI tools were used during the project.
+
+
 ## What I'd do next with more time
 
 - Improve OCR accuracy for different invoice layouts.
