@@ -1,10 +1,10 @@
 # The Invoice That Almost Got Paid: Invoice Verification Tool
 
-## The problem, in my words
+## The Problem, in My Own Words
 
 The purpose of this project is to help a city council accounts clerk review supplier invoices before making payment decisions. The tool extracts invoice information from PDF files, checks important details, and highlights missing or inconsistent information that requires human review.
 
-## Questions I asked (and the answers), and questions I'd still ask
+## Questions I Asked and Questions I'd Still Ask
 
 No direct answers were received from the fictional city council. I would ask:
 
@@ -12,8 +12,9 @@ No direct answers were received from the fictional city council. I would ask:
 - Are there specific GST rules or invoice validation policies?
 - Should invoice records be stored for future reference?
 - How should duplicate invoices be handled across different sessions?
+- Are there any additional fields that must be checked before an invoice is recorded?
 
-## Assumptions I made
+## Assumptions I Made
 
 - The uploaded documents are supplier invoice PDFs.
 - The tool is for invoice verification, not payment approval.
@@ -23,11 +24,12 @@ No direct answers were received from the fictional city council. I would ask:
 - Verification checks can only be recorded when no validation errors or warnings remain.
 - Duplicate detection is limited to the current application session.
 
-## What I built and how to run it
+## What I Built and How to Run It
 
 I built a Streamlit-based Invoice Verification Tool using Python.
 
-Main features:
+### Main Features
+
 - Upload supplier invoice PDFs.
 - Extract invoice information using PDF text extraction.
 - Use OCR for scanned PDF documents.
@@ -37,7 +39,7 @@ Main features:
 - Disable recording when validation errors or warnings remain.
 - Display verification results for human review.
 
-### Technologies used
+### Technologies Used
 
 - Python
 - Streamlit
@@ -48,43 +50,62 @@ Main features:
 - Pandas
 - Pillow
 
-### How to run locally
+### How to Run Locally
 
 1. Install Python.
 2. Install Tesseract OCR.
 3. Clone or download this repository.
 4. Install the required Python packages:
 
-   `pip install -r requirements.txt`
+   ```bash
+   pip install -r requirements.txt
+   ```
 
 5. Run the application:
 
-   `streamlit run app.py`
+   ```bash
+   streamlit run app.py
+   ```
 
-## How I checked it works
+## How I Checked It Works
 
 I tested the application using five fictional supplier invoice PDFs, including text-based and scanned invoices.
 
 The tests covered:
+
 - Correct extraction from a normal invoice.
 - OCR extraction from a scanned invoice, including manual correction of line items.
 - Detection of an incorrect invoice total.
 - Detection of a missing invoice number.
 - Detection of an incorrect GST amount.
 
-Detailed results are available in [Verification_Log.md](Verification_Log.md).
+Detailed test scenarios, results, and observations are available in [Verification_Log.md](Verification_Log.md).
 
-## How I used AI tools
+The questions and assumptions considered during development are documented in [Questions_and_Assumptions.md](Questions_and_Assumptions.md).
 
-I used ChatGPT to understand the requirements, plan the application, generate and revise code, troubleshoot issues, and prepare test cases and documentation.
+## How I Used AI Tools
 
-Claude was used to generate two fictional invoice PDFs for additional testing.
+I used AI tools as development assistance during this project. They helped me understand the requirements, plan the application, develop and revise code, troubleshoot issues, and prepare documentation.
+
+### ChatGPT
+
+**Purpose:** Understanding the assignment, application planning, Python code development, debugging, testing guidance, and project documentation.
+
+**Conversation:** [View ChatGPT Development and Review Conversation](https://chatgpt.com/share/6b33b5ad-ca78-83ec-82c4-e98d62adb9a8)
+
+### Claude
+
+**Purpose:** Generating two fictional supplier invoice PDFs for additional testing, covering a missing invoice number and an incorrect GST amount.
+
+**Conversation:** [View Claude Conversation](https://claude.ai/share/27836e07-8f00-40d2-ba5a-90014ff73c59)
+
+### AI-Assisted Development Transcript
+
+The [AI_Tool_Transcript.pdf](AI_Tool_Transcript.pdf) provides a summary of the AI-assisted development process, including the tools used, development activities, testing, and my contributions.
 
 I ran the application locally, tested the invoice files, reviewed the extracted results, and corrected issues during development.
 
-The AI-assisted development summary is available in [AI_Tool_Transcript.pdf](AI_Tool_Transcript.pdf).
-
-## What I'd do next with more time
+## What I'd Do Next With More Time
 
 - Improve OCR accuracy for different invoice layouts.
 - Support more invoice formats.
