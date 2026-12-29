@@ -8,7 +8,7 @@ This log records the testing performed on the Invoice Verification Tool using fi
 - **Extraction method:** Text extraction
 - **Scenario:** Normal invoice containing vendor details, invoice number, dates, line items, subtotal, GST, and total.
 - **Expected result:** Extract invoice details and pass the verification checks.
-- **Actual result:** Vendor name, invoice number, dates, six line items, subtotal, GST, and total were extracted correctly. Verification checks passed.
+- **Actual result:** Vendor name, invoice number, dates, all six line items, subtotal, GST, and total were extracted correctly. The application displayed that the basic validation checks passed, and the verification check was recorded.
 - **Status:** Passed.
 
 ## Test 2 – Scanned Invoice (OCR)
@@ -51,7 +51,7 @@ This log records the testing performed on the Invoice Verification Tool using fi
 ## Overall Testing Summary
 
 - **Total test cases:** 5
-- **Normal text-based invoice:** Details extracted and verification checks passed.
+- **Normal text-based invoice:** Details extracted correctly and verification check recorded.
 - **Scanned invoice:** Main details extracted using OCR; line items required manual correction.
 - **Incorrect total:** Detected correctly; recording disabled.
 - **Missing invoice number:** Detected correctly; recording disabled.
