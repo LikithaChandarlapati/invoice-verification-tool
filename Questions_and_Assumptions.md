@@ -22,7 +22,7 @@ Since the challenge did not provide answers to these questions, I made the follo
 5. **GST validation:** The application checks the GST amount against the GST rate stated on the invoice.
 6. **Total validation:** The application checks whether the total amount matches the subtotal plus GST.
 7. **Missing information:** Important missing fields, such as the invoice number, require human review.
-8. **Recording checks:** A verification check can only be recorded when no validation errors or warnings remain. Invoices with unresolved issues require further review.
+8. **Recording checks:** A verification check can only be recorded when no validation errors or warnings remain. The application disables the recording option when unresolved issues are present.
 9. **Duplicate detection:** Duplicate checking is limited to the current application session because persistent database storage is not implemented.
 10. **Human approval:** The application only supports verification and does not approve invoices or initiate payments.
 11. **OCR limitations:** OCR may misread information, especially in low-quality scans or complex invoice layouts. Users must verify extracted information before making decisions.
