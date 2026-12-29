@@ -26,7 +26,8 @@ No direct answers were received from the fictional city council. I would ask:
 
 I built a Streamlit-based Invoice Verification Tool using Python.
 
-Main features:
+### Main features
+
 - Upload supplier invoice PDFs.
 - Extract invoice information using PDF text extraction.
 - Use OCR for scanned PDF documents.
@@ -49,8 +50,11 @@ Main features:
 ### How to run locally
 
 1. Install Python.
+
 2. Install Tesseract OCR.
+
 3. Clone or download this repository.
+
 4. Install the required Python packages:
 
    `pip install -r requirements.txt`
@@ -64,24 +68,24 @@ Main features:
 I tested the application using five fictional supplier invoice PDFs, including text-based and scanned invoices.
 
 The tests covered:
+
 - Correct extraction from a normal invoice.
 - OCR extraction from a scanned invoice, including manual correction of line items.
 - Detection of an incorrect invoice total.
 - Detection of a missing invoice number.
 - Detection of an incorrect GST amount.
 
-Detailed results are available in `Verification_Log.md`.
+Detailed results are available in [Verification_Log.md](Verification_Log.md).
 
 ## How I used AI tools
 
-
-I used ChatGPT to understand the requirements, plan the application, generate and revise code, troubleshoot issues, and prepare test cases and documentation.
+I used ChatGPT to understand the requirements, plan the application, develop and revise Python code, troubleshoot issues, and prepare test cases and documentation.
 
 I used Claude (Anthropic) to generate the fictional invoice PDFs for Test 4 and Test 5.
 
-I ran the application locally, tested the invoice files, reviewed the extracted results, corrected line items where necessary, and checked the verification outputs.
+I ran the application locally, tested all five invoice files, reviewed the extracted results, corrected line items where necessary, and checked the verification outputs.
 
-The AI-assisted development summary is included in `AI_Tool_Transcript.pdf` to document how AI tools were used during the project.
+The AI-assisted development process is documented in the [AI Tool Transcript](AI_Tool_Transcript.pdf).
 
 ## What I'd do next with more time
 
@@ -95,3 +99,4 @@ The AI-assisted development summary is included in `AI_Tool_Transcript.pdf` to d
 ## Demo
 
 Demo video: To be added.
+
