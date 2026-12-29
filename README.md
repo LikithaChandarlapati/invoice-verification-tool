@@ -16,13 +16,14 @@ No direct answers were received from the fictional city council. I would ask:
 
 ## Assumptions I Made
 
-- The uploaded documents are supplier invoice PDFs.
+- The uploaded documents are supplier invoice PDFs, including scanned PDFs.
 - The tool is for invoice verification, not payment approval.
 - A human clerk makes the final approval decision.
+- Text extraction is attempted first, and OCR is used when the PDF does not contain sufficient readable text.
 - GST calculations are checked using the rate stated on the invoice.
 - Users can correct extracted information when necessary.
 - Verification checks can only be recorded when no validation errors or warnings remain.
-- Duplicate detection is limited to the current application session.
+- Duplicate detection is limited to the current application session because persistent database storage is not implemented.
 
 ## What I Built and How to Run It
 
@@ -79,13 +80,15 @@ The tests covered:
 - Detection of a missing invoice number.
 - Detection of an incorrect GST amount.
 
-Detailed test scenarios, results, and observations are available in [Verification_Log.md](Verification_Log.md).
+For the scanned invoice, OCR did not extract all line items correctly. I compared the extracted information with the original invoice, manually corrected the line items, and reran the validation checks.
 
-The questions and assumptions considered during development are documented in [Questions_and_Assumptions.md](Questions_and_Assumptions.md).
+Detailed test scenarios, results, and observations are available in [Verification_Log.md](https://github.com/LikithaChandarlapati/invoice-verification-tool/blob/main/Verification_Log.md).
+
+The questions and assumptions considered during development are documented in [Questions_and_Assumptions.md](https://github.com/LikithaChandarlapati/invoice-verification-tool/blob/main/Questions_and_Assumptions.md).
 
 ## How I Used AI Tools
 
-I used AI tools as development assistance during this project. They helped me understand the requirements, plan the application, develop and revise code, troubleshoot issues, and prepare documentation.
+I used AI tools as development assistance during this project. I used them to understand the requirements, plan the application, get assistance with code development and debugging, and prepare project documentation.
 
 ### ChatGPT
 
@@ -101,7 +104,7 @@ I used AI tools as development assistance during this project. They helped me un
 
 ### AI-Assisted Development Transcript
 
-The [AI_Tool_Transcript.pdf](AI_Tool_Transcript.pdf) provides a summary of the AI-assisted development process, including the tools used, development activities, testing, and my contributions.
+The [AI_Tool_Transcript.pdf](https://github.com/LikithaChandarlapati/invoice-verification-tool/blob/main/AI_Tool_Transcript.pdf) provides a summary of the AI-assisted development process, including the tools used, development activities, testing, and my contributions.
 
 I ran the application locally, tested the invoice files, reviewed the extracted results, and corrected issues during development.
 
