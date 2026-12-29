@@ -1,4 +1,6 @@
-
+import os
+import shutil
+import math
 import streamlit as st
 import pdfplumber
 import pandas as pd
@@ -31,9 +33,19 @@ st.write(
     "Check the information before it is used for any payment decision."
 )
 
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Use an environment setting or locate Tesseract automatically.
+# The Windows path is retained as a fallback for your computer.
+
+tesseract_path = (
+    os.environ.get("TESSERACT_CMD")
+    or shutil.which("tesseract")
+    or r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 )
+
+pytesseract.pytesseract.tesseract_cmd = tesseract_path
+
+# New cache version ensures that old extraction results are not reused.
+APP_VERSION = "v2"
 
 
 # ==================================================
@@ -45,15 +57,43 @@ def parse_amount(value):
     if value is None:
         return None
 
+    if pd.isna(value):
+        return None
+
     cleaned = str(value).strip()
+
+    if not cleaned:
+        return None
 
     cleaned = re.sub(r"[^0-9,.\-]", "", cleaned)
     cleaned = cleaned.replace(",", "")
 
     try:
-        return float(Decimal(cleaned))
+        number = float(Decimal(cleaned))
 
-    except (InvalidOperation, ValueError):
+        if not math.isfinite(number):
+            return None
+
+        return number
+
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+
+
+def finite_number(value):
+
+    if value is None or pd.isna(value):
+        return None
+
+    try:
+        number = float(value)
+
+        if math.isfinite(number):
+            return number
+
+        return None
+
+    except (ValueError, TypeError):
         return None
 
 
@@ -246,10 +286,18 @@ def extract_invoice_fields(text):
 
         candidate = line
 
-        # Remove a fictional test heading if it appears
-        # before the supplier name on the same line.
+        # Remove fictional test headings.
         candidate = re.sub(
             r"^\s*FICTIONAL\s+TEST\s+INVOICE\s+\d+\s*",
+            "",
+            candidate,
+            flags=re.IGNORECASE
+        ).strip()
+
+        # Remove the TAX INVOICE label and everything after it.
+        # This preserves the supplier name before the label.
+        candidate = re.sub(
+            r"\bTAX\s+INVOICE\b.*$",
             "",
             candidate,
             flags=re.IGNORECASE
@@ -269,10 +317,19 @@ def extract_invoice_fields(text):
         if not candidate:
             continue
 
+        # Skip invoice labels and other non-vendor information.
         if re.search(
-            r"tax invoice|invoice no|invoice number|"
-            r"invoice date|due date|bill to|"
-            r"important:|description|subtotal|total due",
+            r"invoice no|invoice number|invoice date|"
+            r"due date|bill to|important:|description|"
+            r"subtotal|total due",
+            candidate,
+            re.IGNORECASE
+        ):
+            continue
+
+        # Avoid selecting generic fictional-company descriptions.
+        if re.fullmatch(
+            r"(?:a\s+)?fictional\s+company",
             candidate,
             re.IGNORECASE
         ):
@@ -283,7 +340,6 @@ def extract_invoice_fields(text):
             vendor = candidate
             break
 
-    # Supports Invoice No:, Invoice Number:, and Invoice no.
     invoice_number = find_value(
         r"^\s*Invoice\s*(?:No\.?|Number)\s*[:#]?\s*"
         r"([A-Z0-9][A-Z0-9./-]*)",
@@ -406,12 +462,9 @@ def extract_line_items(text):
 # ==================================================
 
 if "invoice_data" not in st.session_state:
-
     st.session_state.invoice_data = {}
 
-
 if "processed_invoices" not in st.session_state:
-
     st.session_state.processed_invoices = {}
 
 
@@ -432,7 +485,10 @@ if uploaded_file is not None:
         pdf_bytes
     ).hexdigest()
 
-    if file_hash not in st.session_state.invoice_data:
+    # Versioned cache key forces extraction with the updated code.
+    cache_key = f"{APP_VERSION}_{file_hash}"
+
+    if cache_key not in st.session_state.invoice_data:
 
         with st.spinner("Reading invoice..."):
 
@@ -450,7 +506,7 @@ if uploaded_file is not None:
                     extracted_text
                 )
 
-                st.session_state.invoice_data[file_hash] = {
+                st.session_state.invoice_data[cache_key] = {
                     "text": extracted_text,
                     "method": extraction_method,
                     "fields": fields,
@@ -468,9 +524,9 @@ if uploaded_file is not None:
     # 10. REVIEW EXTRACTED INFORMATION
     # ==================================================
 
-    if file_hash in st.session_state.invoice_data:
+    if cache_key in st.session_state.invoice_data:
 
-        data = st.session_state.invoice_data[file_hash]
+        data = st.session_state.invoice_data[cache_key]
 
         fields = data["fields"]
 
@@ -490,19 +546,19 @@ if uploaded_file is not None:
             vendor = st.text_input(
                 "Vendor Name",
                 value=fields["vendor"],
-                key=f"vendor_{file_hash}"
+                key=f"vendor_{cache_key}"
             )
 
             invoice_number = st.text_input(
                 "Invoice Number",
                 value=fields["invoice_number"],
-                key=f"number_{file_hash}"
+                key=f"number_{cache_key}"
             )
 
             invoice_date = st.text_input(
                 "Invoice Date",
                 value=fields["invoice_date"],
-                key=f"date_{file_hash}"
+                key=f"date_{cache_key}"
             )
 
         with col2:
@@ -510,7 +566,7 @@ if uploaded_file is not None:
             due_date = st.text_input(
                 "Due Date",
                 value=fields["due_date"],
-                key=f"due_{file_hash}"
+                key=f"due_{cache_key}"
             )
 
             subtotal_input = st.text_input(
@@ -520,7 +576,7 @@ if uploaded_file is not None:
                     if fields["subtotal"] is not None
                     else ""
                 ),
-                key=f"subtotal_{file_hash}"
+                key=f"subtotal_{cache_key}"
             )
 
             gst_rate_input = st.text_input(
@@ -530,7 +586,7 @@ if uploaded_file is not None:
                     if fields["gst_rate"] is not None
                     else ""
                 ),
-                key=f"rate_{file_hash}"
+                key=f"rate_{cache_key}"
             )
 
         col3, col4 = st.columns(2)
@@ -544,7 +600,7 @@ if uploaded_file is not None:
                     if fields["gst_amount"] is not None
                     else ""
                 ),
-                key=f"gst_{file_hash}"
+                key=f"gst_{cache_key}"
             )
 
         with col4:
@@ -556,7 +612,7 @@ if uploaded_file is not None:
                     if fields["total_due"] is not None
                     else ""
                 ),
-                key=f"total_{file_hash}"
+                key=f"total_{cache_key}"
             )
 
         # ==================================================
@@ -601,7 +657,7 @@ if uploaded_file is not None:
             items_df,
             num_rows="dynamic",
             use_container_width=True,
-            key=f"items_{file_hash}",
+            key=f"items_{cache_key}",
             column_config={
                 "Description": st.column_config.TextColumn(
                     "Description"
@@ -643,35 +699,27 @@ if uploaded_file is not None:
         # Required field validation
 
         if not vendor.strip():
-
             errors.append("Missing vendor name.")
 
         if not invoice_number.strip():
-
             errors.append("Missing invoice number.")
 
         if not invoice_date.strip():
-
             errors.append("Missing invoice date.")
 
         if not due_date.strip():
-
             warnings.append("Missing due date. Please review.")
 
         if subtotal is None:
-
             errors.append("Missing or invalid Subtotal.")
 
         if gst_amount is None:
-
             errors.append("Missing or invalid GST amount.")
 
         if total_due is None:
-
             errors.append("Missing or invalid Total Due.")
 
         if gst_rate is None:
-
             warnings.append(
                 "GST rate could not be identified. Please review it."
             )
@@ -684,13 +732,16 @@ if uploaded_file is not None:
             + invoice_number.strip().lower()
         )
 
-        previous_file = st.session_state.processed_invoices.get(
-            invoice_key
-        )
+        previous_file = None
+
+        if vendor.strip() and invoice_number.strip():
+
+            previous_file = st.session_state.processed_invoices.get(
+                invoice_key
+            )
 
         if (
-            invoice_number.strip()
-            and previous_file is not None
+            previous_file is not None
             and previous_file != file_hash
         ):
 
@@ -738,79 +789,137 @@ if uploaded_file is not None:
 
         # Line item validation
 
-        valid_items = edited_items[
-            edited_items["Description"]
-            .fillna("")
-            .astype(str)
-            .str.strip() != ""
-        ]
+        valid_item_count = 0
+        line_items_valid = True
+        line_items_total = 0.0
 
-        if valid_items.empty:
+        for index, row in edited_items.iterrows():
+
+            description_value = row.get("Description", "")
+
+            if pd.isna(description_value):
+                description = ""
+            else:
+                description = str(description_value).strip()
+
+            raw_quantity = row.get("Qty")
+            raw_unit_price = row.get("Unit Price")
+            raw_amount = row.get("Amount")
+
+            quantity = finite_number(raw_quantity)
+            unit_price = finite_number(raw_unit_price)
+            amount = finite_number(raw_amount)
+
+            # Ignore a completely empty/default blank row.
+            if not description:
+
+                values = [
+                    raw_quantity,
+                    raw_unit_price,
+                    raw_amount
+                ]
+
+                has_entered_value = False
+
+                for value in values:
+
+                    if value is None or pd.isna(value):
+                        continue
+
+                    try:
+
+                        numeric_value = float(value)
+
+                        if not math.isfinite(numeric_value):
+                            has_entered_value = True
+                            break
+
+                        if numeric_value != 0:
+                            has_entered_value = True
+                            break
+
+                    except (ValueError, TypeError):
+
+                        if str(value).strip():
+                            has_entered_value = True
+                            break
+
+                if has_entered_value:
+
+                    errors.append(
+                        f"Line item {index + 1}: Description is missing."
+                    )
+
+                    line_items_valid = False
+
+                continue
+
+            valid_item_count += 1
+
+            if (
+                quantity is None
+                or unit_price is None
+                or amount is None
+            ):
+
+                errors.append(
+                    f"Line item {index + 1}: "
+                    "Quantity, Unit Price and Amount must contain valid numbers."
+                )
+
+                line_items_valid = False
+                continue
+
+            if quantity <= 0:
+
+                errors.append(
+                    f"Line item {index + 1}: "
+                    "Quantity must be greater than zero."
+                )
+
+                line_items_valid = False
+
+            if unit_price < 0 or amount < 0:
+
+                errors.append(
+                    f"Line item {index + 1}: "
+                    "Unit Price and Amount cannot be negative."
+                )
+
+                line_items_valid = False
+
+            calculated_amount = round(
+                quantity * unit_price,
+                2
+            )
+
+            if abs(calculated_amount - amount) > 0.02:
+
+                errors.append(
+                    f"Line item {index + 1}: "
+                    "Quantity × Unit Price does not match Amount."
+                )
+
+                line_items_valid = False
+
+            line_items_total += amount
+
+        if valid_item_count == 0:
 
             warnings.append(
                 "No line items were entered. Human review is required."
             )
 
-        else:
+        elif subtotal is not None and line_items_valid:
 
-            for index, row in valid_items.iterrows():
+            line_items_total = round(line_items_total, 2)
 
-                try:
+            if abs(line_items_total - subtotal) > 0.02:
 
-                    quantity = float(row["Qty"])
-                    unit_price = float(row["Unit Price"])
-                    amount = float(row["Amount"])
-
-                    if quantity <= 0:
-
-                        errors.append(
-                            f"Line item {index + 1}: "
-                            "Quantity must be greater than zero."
-                        )
-
-                    calculated_amount = round(
-                        quantity * unit_price,
-                        2
-                    )
-
-                    if abs(calculated_amount - amount) > 0.02:
-
-                        errors.append(
-                            f"Line item {index + 1}: "
-                            "Quantity × Unit Price does not match Amount."
-                        )
-
-                except (ValueError, TypeError):
-
-                    errors.append(
-                        f"Line item {index + 1}: "
-                        "Invalid quantity or amount."
-                    )
-
-            if subtotal is not None:
-
-                try:
-
-                    line_items_total = round(
-                        sum(
-                            float(value)
-                            for value in valid_items["Amount"]
-                        ),
-                        2
-                    )
-
-                    if abs(line_items_total - subtotal) > 0.02:
-
-                        errors.append(
-                            f"Line items do not add up to Subtotal. "
-                            f"Line item total: {line_items_total:.2f}."
-                        )
-
-                except (ValueError, TypeError):
-
-                    errors.append(
-                        "One or more line item amounts are invalid."
-                    )
+                errors.append(
+                    f"Line items do not add up to Subtotal. "
+                    f"Line item total: {line_items_total:.2f}."
+                )
 
         # ==================================================
         # 13. DISPLAY RESULTS
@@ -821,7 +930,6 @@ if uploaded_file is not None:
             st.error("Needs human review.")
 
             for error in errors:
-
                 st.write(f"❌ {error}")
 
         elif warnings:
@@ -829,7 +937,6 @@ if uploaded_file is not None:
             st.warning("Needs human review.")
 
             for warning in warnings:
-
                 st.write(f"⚠️ {warning}")
 
         else:
@@ -847,12 +954,38 @@ if uploaded_file is not None:
         # 14. RECORD VERIFICATION
         # ==================================================
 
+        can_record = not errors and not warnings
+
+        if not can_record:
+
+            st.caption(
+                "Recording is disabled while errors or warnings remain. "
+                "Correct the issues and review the invoice before recording."
+            )
+
         if st.button(
             "Record Verification Check",
-            key=f"verify_{file_hash}"
+            key=f"verify_{cache_key}",
+            disabled=not can_record
         ):
 
-            if invoice_number.strip():
+            previous_file = st.session_state.processed_invoices.get(
+                invoice_key
+            )
+
+            if previous_file == file_hash:
+
+                st.info(
+                    "This invoice has already been recorded in this session."
+                )
+
+            elif previous_file is not None:
+
+                st.error(
+                    "A possible duplicate invoice is already recorded."
+                )
+
+            else:
 
                 st.session_state.processed_invoices[
                     invoice_key
@@ -860,12 +993,6 @@ if uploaded_file is not None:
 
                 st.success(
                     "Verification check recorded for this session."
-                )
-
-            else:
-
-                st.warning(
-                    "Enter an invoice number before recording the check."
                 )
 
         # ==================================================
