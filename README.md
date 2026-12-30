@@ -119,4 +119,4 @@ I ran the application locally, tested the invoice files, reviewed the extracted 
 
 ## Demo
 
-Demo video: To be added.
+[Watch the Invoice Verification Tool Demo Video](https://drive.google.com/file/d/1dVDg9rZugRdMcpGawwa3a72VkfiIt7wV/view?usp=sharing)
